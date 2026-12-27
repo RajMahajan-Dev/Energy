@@ -34,9 +34,14 @@ treated as perfectly good days: no streaks, no shaming, no red badges.
 - **Task editing** — click any task: title, day (today + 13 days), optional
   time, duration and heaviness pills, a "Keep it on this day" fixed toggle,
   delete with Undo.
-- **Private by design** — everything lives in `localStorage` on this device.
-  No account, no sync, no tracking. Demo data is seeded relative to today
-  on first load.
+- **Members metric** — the top bar shows how many people have connected
+  to Energy, with a live pulse dot and count-up animation. It polls every
+  30 seconds, so the number updates while the page is open. Counting uses
+  a free public counter (Abacus); a browser counts once on its first
+  visit, then only reads. No personal data is sent.
+- **Private by design** — your tasks live in `localStorage` on this
+  device. No account, no sync; only the anonymous member count above is
+  shared. Demo data is seeded relative to today on first load.
 
 ## Use cases
 

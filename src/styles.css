@@ -91,7 +91,29 @@ a { color: inherit; text-decoration: none; }
 }
 .nav-link:hover { color: var(--text); }
 .nav-link.active { background: var(--text); color: var(--bg); font-weight: 700; }
-.topbar-date { justify-self: end; color: var(--muted); font-size: 15px; font-weight: 500; }
+.topbar-date { color: var(--muted); font-size: 15px; font-weight: 500; }
+.topbar-right { justify-self: end; display: flex; align-items: center; gap: 18px; }
+.members-metric {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 14px; white-space: nowrap;
+  animation: screen-in 0.4s ease-out both;
+}
+.members-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--accent);
+  animation: membersPulse 2s ease-in-out infinite;
+}
+@keyframes membersPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+.members-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.members-label { color: var(--muted); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .members-dot { animation: none; }
+}
 
 .content {
   flex: 1; width: 100%; max-width: 1640px; margin: 0 auto;
@@ -452,8 +474,9 @@ select.text-input option { background: var(--card); color: var(--text); }
   .week-col { flex: 0 0 232px; scroll-snap-align: start; }
 }
 @media (max-width: 720px) {
-  .topbar { grid-template-columns: 1fr; height: 60px; }
+  .topbar { grid-template-columns: 1fr auto; height: 60px; }
   .topbar-date { display: none; }
+  .members-metric { font-size: 13px; padding: 6px 11px; gap: 6px; }
   .pill-nav {
     position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
     z-index: 40; max-width: 94vw;

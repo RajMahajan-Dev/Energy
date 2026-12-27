@@ -163,7 +163,10 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <div className="topbar-date">{headerDate}</div>
+        <div className="topbar-right">
+          <MembersMetric />
+          <div className="topbar-date">{headerDate}</div>
+        </div>
       </header>
 
       <main className="content" key={route}>
@@ -211,6 +214,70 @@ export default function App() {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/* Members metric: how many people have connected to Energy.
+   No backend of our own — a free public counter (Abacus) holds one
+   number. A browser counts once, on its first visit (localStorage
+   flag), then only reads. Polls every 30s so the number updates live
+   while the page is open. No personal data is sent. */
+const MEMBERS_API = 'https://abacus.jasoncameron.dev';
+const MEMBERS_NS = 'energy-rajmahajan-dev';
+const MEMBERS_KEY = 'members';
+
+function MembersMetric() {
+  const [count, setCount] = useState<number | null>(() => {
+    const last = Number(localStorage.getItem('energy-members-last'));
+    return Number.isFinite(last) && last > 0 ? last : null;
+  });
+  const [shown, setShown] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    const fetchCount = async (firstVisit: boolean) => {
+      try {
+        const action = firstVisit ? 'hit' : 'get';
+        const res = await fetch(`${MEMBERS_API}/${action}/${MEMBERS_NS}/${MEMBERS_KEY}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as { value?: number };
+        if (!alive || typeof data.value !== 'number') return;
+        if (firstVisit) localStorage.setItem('energy-member-counted', '1');
+        localStorage.setItem('energy-members-last', String(data.value));
+        setCount(data.value);
+      } catch { /* offline: keep showing the last known number */ }
+    };
+    fetchCount(!localStorage.getItem('energy-member-counted'));
+    const timer = window.setInterval(() => fetchCount(false), 30000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, []);
+
+  // Count-up animation whenever the number changes.
+  useEffect(() => {
+    if (count === null) return;
+    const from = shown;
+    if (from === count) return;
+    const start = performance.now();
+    const dur = 900;
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setShown(Math.round(from + (count - from) * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
+
+  if (count === null) return null;
+  return (
+    <div className="members-metric" title="People who have connected to Energy" aria-label={`${count} members connected to Energy`}>
+      <span className="members-dot" aria-hidden="true" />
+      <span className="members-count">{shown.toLocaleString('en-IN')}</span>
+      <span className="members-label">{count === 1 ? 'member' : 'members'} connected</span>
     </div>
   );
 }
@@ -814,7 +881,7 @@ function YouScreen(props: {
         </div>
       </div>
 
-      <p className="you-footer">Everything stays on this device. No account, no sync, no tracking.</p>
+      <p className="you-footer">Your tasks stay on this device. No account, no sync — only an anonymous member count is shared.</p>
     </section>
   );
 }
