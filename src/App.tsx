@@ -274,10 +274,10 @@ function MembersMetric() {
 
   if (count === null) return null;
   return (
-    <div className="members-metric" title="People who have connected to Energy" aria-label={`${count} members connected to Energy`}>
+    <div className="members-metric" title="People on Energy" aria-label={`${count} people on Energy`}>
       <span className="members-dot" aria-hidden="true" />
       <span className="members-count">{shown.toLocaleString('en-IN')}</span>
-      <span className="members-label">{count === 1 ? 'member' : 'members'} connected</span>
+      <span className="members-label">on Energy</span>
     </div>
   );
 }
